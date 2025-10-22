@@ -74,4 +74,20 @@ public class Microcontrolador implements Programable {
         memoria = Arrays.asList(new Integer[1024]);
     }
 
+    @Override
+    public Programable copiar() {
+        Microcontrolador nuevo = new Microcontrolador();
+        nuevo.acumuladorA = this.acumuladorA;
+        nuevo.acumuladorB = this.acumuladorB;
+        nuevo.programCounter = this.programCounter;
+        return nuevo;
+    }
+
+    @Override
+    public void copiarDesde(Programable programable) {
+        programCounter = programable.getProgramCounter();
+        acumuladorA = programable.getAcumuladorA();
+        acumuladorB = programable.getAcumuladorB();
+    }
+
 }
