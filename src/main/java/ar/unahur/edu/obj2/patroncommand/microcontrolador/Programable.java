@@ -28,5 +28,6 @@ public interface Programable {
 
     Programable copiar();
 
-    void copiarDesde(Programable programable);
+    void copiarDesde(Programable microDeRespaldo);
+    
 }

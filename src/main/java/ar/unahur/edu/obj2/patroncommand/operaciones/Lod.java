@@ -4,9 +4,9 @@ import ar.unahur.edu.obj2.patroncommand.microcontrolador.Programable;
 
 public class Lod extends Comando{
 
-    private Integer addr; //direccion en memoria
+    private final Integer addr; // direccion en memoria
 
-    public Lod(Integer addr) {
+    public Lod(Integer addr){
         this.addr = addr;
     }
 
@@ -14,7 +14,5 @@ public class Lod extends Comando{
     protected void doExecute(Programable micro) {
         micro.setAcumuladorA(micro.getAddr(addr));
     }
-
-
 
 }

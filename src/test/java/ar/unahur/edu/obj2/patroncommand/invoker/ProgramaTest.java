@@ -6,57 +6,64 @@ import org.junit.jupiter.api.Test;
 
 import ar.unahur.edu.obj2.patroncommand.microcontrolador.Microcontrolador;
 import ar.unahur.edu.obj2.patroncommand.microcontrolador.Programable;
+import ar.unahur.edu.obj2.patroncommand.operaciones.Add;
+import ar.unahur.edu.obj2.patroncommand.operaciones.Lod;
+import ar.unahur.edu.obj2.patroncommand.operaciones.Lodv;
+import ar.unahur.edu.obj2.patroncommand.operaciones.Nop;
+import ar.unahur.edu.obj2.patroncommand.operaciones.Str;
+import ar.unahur.edu.obj2.patroncommand.operaciones.Swap;
 
 public class ProgramaTest {
 
     private Programa p = new Programa();
     private Programable micro = new Microcontrolador();
 
-    @BeforeEach
+    @BeforeEach()
     void setUp(){
         p.vaciarLista();
-        micro.reset();
+        p.resetearMicro(micro);
     }
 
     @Test
-    void hacerAvanzar3PosicionesElProgramCounter(){
-        Integer cantidadDePosiciones = 3; 
-        for (int i = 0; i < cantidadDePosiciones; i++) {
-            p.agregarOperacionNop();
-        }
+    void avanzar3PosicionesElProgramCounter(){
+        p.agregarOperacion(new Nop());
+        p.agregarOperacion(new Nop());
+        p.agregarOperacion(new Nop());
 
-        p.run(micro);
+        p.ejecutar(micro);
 
-        assertEquals(cantidadDePosiciones, micro.getProgramCounter());
+        assertEquals(3, micro.getProgramCounter());
     }
 
-    @Test 
-    void sumar20Mas17(){
-        p.agregarOperacionLodv(20);
-        p.agregarOperacionSwap();
-        p.agregarOperacionLodv(17);
-        p.agregarOperacionAdd();
+    @Test
+    void sumar20Mas17YObtener37EnAcumuladorA(){
+        p.agregarOperacion(new Lodv(20)); //carga 20 en acumulador a mientras b es 0
+        p.agregarOperacion(new Swap()); // invierte los valores, a = 0 y b = 20
+        p.agregarOperacion(new Lodv(17)); // carga 17 en a
+        p.agregarOperacion(new Add()); // suma los valores y guarda el resultado en a y coloca el valor 0 en b
 
-        p.run(micro);
+        p.ejecutar(micro);
 
         assertEquals(37, micro.getAcumuladorA());
         assertEquals(0, micro.getAcumuladorB());
-        assertEquals(4, micro.getProgramCounter()); 
-    } 
+        assertEquals(4, micro.getProgramCounter());
+    }
 
-    @Test 
-    void sumar2Mas8Mas5(){
-        p.agregarOperacionLodv(2);
-        p.agregarOperacionStr(0);
-        p.agregarOperacionLodv(8);
-        p.agregarOperacionSwap();
-        p.agregarOperacionLodv(5);
-        p.agregarOperacionAdd();
-        p.agregarOperacionSwap();
-        p.agregarOperacionLod(0);
-        p.agregarOperacionAdd();
+    @Test
+    void sumar2Mas8Mas5EnAcumuladorA(){
+        p.agregarOperacion(new Lodv(2)); //carga 2 en a
+        p.agregarOperacion(new Str(0)); //guarda en la posicion 0 el 2 
+        p.agregarOperacion(new Lodv(8)); // carga 8 en a
 
-        p.run(micro);
+        p.agregarOperacion(new Swap()); //invierte el a y el b y quedan 0 en a y 8 en b
+        p.agregarOperacion(new Lodv(5)); // carga 5 en a
+        p.agregarOperacion(new Add()); //suma los valores y queda el resultado en a y 0 en b
+
+        p.agregarOperacion(new Swap()); // invierte a y b, que 0 en a y el resultado de la primer suma en b
+        p.agregarOperacion(new Lod(0)); // carga 2n el valor en la posicion de memoria 0, es decir el valor 2
+        p.agregarOperacion(new Add()); // suma 2 + la suma de 8 + 5, guarda el resultado en a y 0 en b
+
+        p.ejecutar(micro);
 
         assertEquals(15, micro.getAcumuladorA());
         assertEquals(0, micro.getAcumuladorB());

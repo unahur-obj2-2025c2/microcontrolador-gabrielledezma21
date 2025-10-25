@@ -4,7 +4,7 @@ import ar.unahur.edu.obj2.patroncommand.microcontrolador.Programable;
 
 public class Lodv extends Comando{
 
-    private Integer val;
+    private final Integer val;
 
     public Lodv(Integer val) {
         this.val = val;
