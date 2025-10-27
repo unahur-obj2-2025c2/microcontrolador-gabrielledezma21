@@ -1,6 +1,11 @@
 package ar.unahur.edu.obj2.patroncommand.invoker;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -10,6 +15,7 @@ import ar.unahur.edu.obj2.patroncommand.operaciones.Add;
 import ar.unahur.edu.obj2.patroncommand.operaciones.Lod;
 import ar.unahur.edu.obj2.patroncommand.operaciones.Lodv;
 import ar.unahur.edu.obj2.patroncommand.operaciones.Nop;
+import ar.unahur.edu.obj2.patroncommand.operaciones.Operable;
 import ar.unahur.edu.obj2.patroncommand.operaciones.Str;
 import ar.unahur.edu.obj2.patroncommand.operaciones.Swap;
 
@@ -26,9 +32,12 @@ public class ProgramaTest {
 
     @Test
     void avanzar3PosicionesElProgramCounter(){
-        p.agregarOperacion(new Nop());
-        p.agregarOperacion(new Nop());
-        p.agregarOperacion(new Nop());
+        List<Operable> ops = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            ops.add(new Nop());
+        }
+
+        p.agregarOperaciones(ops);
 
         p.ejecutar(micro);
 
@@ -67,5 +76,28 @@ public class ProgramaTest {
 
         assertEquals(15, micro.getAcumuladorA());
         assertEquals(0, micro.getAcumuladorB());
+    }
+
+    @Test
+    void deshacerUltimaOperacion(){
+        Integer valorInicial = micro.getAcumuladorA();
+        p.agregarOperacion(new Lodv(3)); // carga 3 en 
+        p.ejecutar(micro);
+        Integer valorAlEjecutar = micro.getAcumuladorA();
+
+        assertNotEquals(valorInicial, valorAlEjecutar);
+
+        p.deshacerUltimaOperacion(micro);
+        Integer valorAlDeshacer = micro.getAcumuladorA();
+
+        assertEquals(valorInicial, valorAlDeshacer);
+    }
+
+    @Test
+    void noPuedeDeshacerUltimaOperacionSiNoHayNadaQueDeshacer(){
+        assertThrows(IllegalStateException.class,
+        () -> {
+            p.deshacerUltimaOperacion(micro);
+        });
     }
 }
